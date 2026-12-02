@@ -300,6 +300,27 @@ reverse @a = go []
     go acc []        = acc
     go acc (x :: xs) = go (x :: acc) xs
 
+-- | The prefix of a list of the given length, or the whole list if it is
+-- shorter.
+take : forall (a : *T) -> Int -> [a] -> [a]
+take n _ | n <= 0  = []
+take _ []          = []
+take n (x :: xs)   = x :: take (n - 1) xs
+
+-- | The suffix of a list after the given number of elements, or the empty
+-- list if it is shorter.
+drop : forall (a : *T) -> Int -> [a] -> [a]
+drop n xs | n <= 0 = xs
+drop _ []          = []
+drop n (_ :: xs)   = drop (n - 1) xs
+
+-- | @splitAt n xs == (take n xs, drop n xs)@, in a single pass.
+splitAt : forall (a : *T) -> Int -> [a] -> ([a], [a])
+splitAt n xs | n <= 0 = ([], xs)
+splitAt _ []          = ([], [])
+splitAt n (x :: xs)   = (x :: ys, zs)
+  where (ys, zs) = splitAt (n - 1) xs
+
 takeWhile : forall (a : *T) -> (a -> Bool) -> [a] -> [a]
 takeWhile _ []                    = []
 takeWhile p (x :: xs) | p x       = x :: takeWhile p xs
