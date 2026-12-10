@@ -247,6 +247,14 @@ init []        = error "init: empty list"
 init (_ :: []) = []
 init (x::xs)   = x :: init xs
 
+-- | The element at the given position, counting from 0, as in Haskell.
+-- Raises an error on a negative index or one past the end of the list.
+(!!) : forall (a : *T) -> [a] -> Int -> a
+(!!) _         n | n < 0 = error "(!!): negative index"
+(!!) []        _         = error "(!!): index too large"
+(!!) (x :: _)  0         = x
+(!!) (_ :: xs) n         = xs !! (n - 1)
+
 length : forall (a : *T) -> [a] -> Int
 length []        = 0
 length (_ :: xs) = succ (length xs)

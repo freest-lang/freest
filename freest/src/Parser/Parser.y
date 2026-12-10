@@ -128,6 +128,7 @@ import Data.List ( sortBy )
   '/.'    { TkSlashDot _ }
   '^'     { TkCaret _ }
   '^^'    { TkCaretCaret _ }
+  '!!'    { TkBangBang _ }
   CMP     { TkCmp _ _ }
   -- Types
   'Int'   { TkIntType _ }
@@ -172,6 +173,7 @@ import Data.List ( sortBy )
 %left     '*' '/' '*.' '/.'
 %right    '^' '**'
 %left     NEG not
+%left     '!!'
 %right    MSG
 
 %%
@@ -515,6 +517,7 @@ Exp :: { E.ParsedExp }
   | Exp '++' Exp { binOp $1 (E.Var (getSpan $2) $ mkPlusPlusVar $2) $3 }
   | Exp "++'" Exp { binOp $1 (E.Var (getSpan $2) $ mkPlusPlusPrimeVar $2) $3 }
   | Exp '^^' Exp { binOp $1 (E.Var (getSpan $2) $ mkCaretCaretVar $2) $3 }
+  | Exp '!!' Exp { binOp $1 (E.Var (getSpan $2) $ mkBangBangVar $2) $3 }
   | Exp '::' Exp  { binOp $1 (E.DCons (getSpan $2) (mkConsId  $2)) $3 }
   | Exp "::'" Exp { binOp $1 (E.DCons (getSpan $2) (mkConsId' $2)) $3 }
   -- Unary minus
@@ -551,6 +554,7 @@ Op :: { Variable }
   | '++' { mkPlusPlusVar $1 }
   | "++'" { mkPlusPlusPrimeVar $1 }
   | '^^' { mkCaretCaretVar $1 }
+  | '!!' { mkBangBangVar $1 }
   | '|>' { mkRTriangleVar $1 }
   | '$'  { mkDollarVar $1 }
   | ';'  { mkSemiVar $1 }
