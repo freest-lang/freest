@@ -207,7 +207,6 @@ builtins = Map.fromList
   -- *** Strings
   , ("ord",           VBuiltin (\(VChar c) -> VInt (ord c)))
   , ("chr",           VBuiltin (\(VInt x) -> VChar (chr x)))
-  , ("(^^)",          VBuiltin (\s1 -> VBuiltin (\s2 -> hsToFstString (fstToHsString s1 ++ fstToHsString s2))))
   , ("show",          VBuiltin (hsToFstString . unparse))
   -- ** Comparison
   , ("(<)",           VBuiltin (\(VInt x) -> VBuiltin (\(VInt y) -> hsToFstBool (x < y))))
