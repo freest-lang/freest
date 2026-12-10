@@ -33,6 +33,17 @@ maybe : forall (a : *T) (b : *T) -> b -> (a -> b) -> Maybe a -> b
 maybe n _ Nothing  = n
 maybe _ f (Just x) = f x
 
+-- | The linear variant of `Maybe`: an optional value that must be consumed.
+type Maybe' : 1T -> 1T
+data Maybe' a = Nothing' | Just' a
+
+-- | Eliminates a linear `Maybe'`. The result is unrestricted, since one of
+-- the default value and the function is discarded; match on `Nothing'` and
+-- `Just'` directly for a linear result.
+maybe' : forall (a : 1T) (b : *T) -> b -> (a -> b) -> Maybe' a -> b
+maybe' n _ Nothing'  = n
+maybe' _ f (Just' x) = f x
+
 type Either : *T -> *T -> *T
 data Either a b = Left a | Right b
 
@@ -750,35 +761,44 @@ print @a = putStrLn . show
 type FilePath : *T
 type FilePath = String
 
--- TODO: opening raises on failure; a total variant cannot be typed, `Maybe`
--- being `*T -> *T` and the streams `1C`. Needs a linear `Maybe`.
-
--- | Opens a file for reading. The file is closed when the stream is.
-openReadFile : FilePath -> InStream
+-- | Opens a file for reading, or yields `Nothing'` if it cannot be opened.
+-- The file is closed when the stream is.
+openReadFile : FilePath -> Maybe' InStream
 openReadFile = undefined
 
--- | Opens a file for writing, discarding its current content.
-openWriteFile : FilePath -> OutStream
+-- | Opens a file for writing, discarding its current content, or yields
+-- `Nothing'` if it cannot be opened.
+openWriteFile : FilePath -> Maybe' OutStream
 openWriteFile = undefined
 
--- | Opens a file for writing, after its current content.
-openAppendFile : FilePath -> OutStream
+-- | Opens a file for writing, after its current content, or yields
+-- `Nothing'` if it cannot be opened.
+openAppendFile : FilePath -> Maybe' OutStream
 openAppendFile = undefined
 
--- | The entire content of a file, separating lines with `\n`.
+-- | The entire content of a file, separating lines with `\n`. Raises an
+-- error if the file cannot be opened.
 readFile : FilePath -> String
-readFile path =
-  let (content, c) = hGetContent (openReadFile path) in
-  hCloseIn c;
-  content
+readFile path = case openReadFile path of
+  Just' c ->
+    let (content, c) = hGetContent c in
+    hCloseIn c;
+    content
+  Nothing' -> error ("readFile: cannot open " ++ path)
 
--- | Writes a string to a file, discarding its current content.
+-- | Writes a string to a file, discarding its current content. Raises an
+-- error if the file cannot be opened.
 writeFile : FilePath -> String -> ()
-writeFile path content = path |> openWriteFile |> hPutStr content |> hCloseOut
+writeFile path content = case openWriteFile path of
+  Just' c  -> c |> hPutStr content |> hCloseOut
+  Nothing' -> error ("writeFile: cannot open " ++ path)
 
--- | Writes a string to a file, after its current content.
+-- | Writes a string to a file, after its current content. Raises an error if
+-- the file cannot be opened.
 appendFile : FilePath -> String -> ()
-appendFile path content = path |> openAppendFile |> hPutStr content |> hCloseOut
+appendFile path content = case openAppendFile path of
+  Just' c  -> c |> hPutStr content |> hCloseOut
+  Nothing' -> error ("appendFile: cannot open " ++ path)
 
 -- ** Command line
 

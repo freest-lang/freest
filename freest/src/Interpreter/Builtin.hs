@@ -160,16 +160,20 @@ asUserError act = act `catch` \(e :: IOException) -> throwIO (UserError nullSpan
 
 -- | Open a file and serve it as a session endpoint, so that the handle is
 -- reachable only through the protocol and is closed when the client stops.
+-- Yields the endpoint as @Just' c@, or @Nothing'@ if the file cannot be
+-- opened.
 --
 -- TODO: a client that fails before stopping leaves the server parked, and the
 -- backstop below only runs once the collector notices. Cancelling the endpoints
 -- of a failing thread would close the file at the failure instead.
 openStream :: IOMode -> (Handle -> ChannelEnd -> IO ()) -> Value -> Value
-openStream mode serve path = VIO $ do
-  h <- asUserError (openFile (fstToHsString path) mode)
-  (client, server) <- chan
-  _ <- forkIO (asUserError (serve h server) `finally` hClose h)
-  return (VChan client)
+openStream mode serve path = VIO $
+  (Just <$> openFile (fstToHsString path) mode) `catch` (\(_ :: IOException) -> pure Nothing) >>= \case
+    Nothing -> return (VCons "Nothing'" [])
+    Just h  -> do
+      (client, server) <- chan
+      _ <- forkIO (asUserError (serve h server) `finally` hClose h)
+      return (VCons "Just'" [VChan client])
 
 -- TODO: unchecked against Dual InStream/OutStream, unlike the Prelude's own
 -- servers. Once more resources need one, add an opaque handle type and write
