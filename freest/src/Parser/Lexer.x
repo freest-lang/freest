@@ -100,6 +100,7 @@ $upper = [ A-Z ]
 <0> "+."  { token TkPlusDot }
 <0> "++'" { token TkPlusPlusPrime }
 <0> "++"  { token TkPlusPlus }
+<0> "!!"  { token TkBangBang }
 <0> "-"   { token TkMinus }
 <0> "-."  { token TkMinusDot }
 <0> "*"   { token TkStar }

@@ -15,7 +15,7 @@ import Syntax.Base
   mkPlusVar, mkMinusVar, mkTimesVar, mkDivVar, mkPowerVar, mkNegateVar,
   mkPlusDotVar, mkMinusDotVar, mkTimesDotVar, mkDivDotVar, mkTimesTimesVar, mkNegateFVar,
   mkDollarVar, mkRTriangleVar, mkSemiVar, mkDotVar,
-  mkPlusPlusVar, mkPlusPlusPrimeVar,
+  mkPlusPlusVar, mkPlusPlusPrimeVar, mkBangBangVar,
   mkSend, mkReceive, mkFork,
   mkUndefinedVar
   :: Located a => a -> Variable
@@ -39,6 +39,7 @@ mkSemiVar = mkDefaultVar "(;)"
 mkDotVar = mkDefaultVar "(.)"
 mkPlusPlusVar = mkDefaultVar "(++)"
 mkPlusPlusPrimeVar = mkDefaultVar "(++')"
+mkBangBangVar = mkDefaultVar "(!!)"
 mkSend = mkDefaultVar "send"
 mkReceive = mkDefaultVar "receive"
 mkFork = mkDefaultVar "fork"
