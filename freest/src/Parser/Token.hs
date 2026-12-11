@@ -48,7 +48,7 @@ data Token
   | TkMinus Span | TkMinusDot Span
   | TkStar Span | TkStarStar Span | TkStarDot Span
   | TkSlash Span | TkSlashDot Span
-  | TkCaret Span | TkCaretCaret Span
+  | TkCaret Span
   | TkCmp Span String
   | TkAmpAmp Span | TkPipePipe Span
   -- Layout punctuation
@@ -176,7 +176,6 @@ instance Located Token where
     TkSlash s -> s
     TkSlashDot s -> s
     TkCaret s -> s
-    TkCaretCaret s -> s
     TkCmp s _ -> s
     TkAmpAmp s -> s
     TkPipePipe s -> s
@@ -273,7 +272,6 @@ instance Located Token where
     TkSlash _ -> TkSlash s
     TkSlashDot _ -> TkSlashDot s
     TkCaret _ -> TkCaret s
-    TkCaretCaret _ -> TkCaretCaret s
     TkCmp _ c -> TkCmp s c
     TkAmpAmp _ -> TkAmpAmp s
     TkPipePipe _ -> TkPipePipe s
