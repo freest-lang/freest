@@ -845,17 +845,16 @@ destructuresLet = \case
   E.Mutual lds     -> concatMap destructuresLet lds
   E.TypeSig{}      -> []
 
-kindFun :: Located e
-        => D.KindedTypeDecls
+kindFun :: D.KindedTypeDecls
         -> D.KindedDataDecls
-        -> e
+        -> Variable
         -> KindCtx
         -> TypeCtx
         -> [Level (E.ScopedPat, Maybe T.ScopedType) (Variable, Maybe Kind) Variable]
         -> E.ScopedRHS
         -> TK.KindedType
         -> Validation ([Level (E.KindedPat, TK.KindedType) (Variable, Kind) Variable], E.RHS Kinded)
-kindFun tdecls ddecls e = kindFun' 0 [] []
+kindFun tdecls ddecls f kctx tctxds ps rhs sig = kindFun' 0 [] [] kctx tctxds ps rhs sig
   where
     -- A value parameter captured under an 'Un' binder bound *after* it is used
     -- unrestrictedly: that closure may run many times, duplicating the capture.
@@ -920,7 +919,8 @@ kindFun tdecls ddecls e = kindFun' 0 [] []
           ((if null φs then id else TK.ForallM s' m φs) $
             subsMultType ObjLv φ' (VarM (getSpan φ'') ObjLv φ'') u)
       (as, t') -> do
-        throwE (ExpectsTooManyArgs (getSpan e) t (i + length as) i)
+        -- report the whole signature, not the part left after the parameters
+        throwE (ExpectsTooManyArgs (getSpan f) (Just f) sig (i + length as) i)
       where
         -- TODO: duplicates in Typing
         paramSpan = \case

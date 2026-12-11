@@ -676,7 +676,7 @@ checkFun tdecls ddecls kctx tctx fe ps mm rhs t = checkFun' 0 kctx tctx ps t
         (pi : ps'', T.ForallM s' _ _ _) ->
           throwE (UnexpectedParam (paramSpan pi) i (MultLevel ()) (voidLevel pi))
         (ps'', t') -> do
-          throwE (ExpectsTooManyArgs (getSpan fe) t (i + length ps'') i)
+          throwE (ExpectsTooManyArgs (getSpan fe) (either Just (const Nothing) fe) t (i + length ps'') i)
     levelUnit = mapLevel (const ()) (const ()) (const ())
     paramSpan = \case
       ExpLevel (p, mt) -> maybe (getSpan p) (spanFromTo p) mt
