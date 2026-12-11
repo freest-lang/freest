@@ -127,7 +127,6 @@ import Data.List ( sortBy )
   '/'     { TkSlash _ }
   '/.'    { TkSlashDot _ }
   '^'     { TkCaret _ }
-  '^^'    { TkCaretCaret _ }
   '!!'    { TkBangBang _ }
   CMP     { TkCmp _ _ }
   -- Types
@@ -168,7 +167,7 @@ import Data.List ( sortBy )
 %left     '||'
 %left     '&&'
 %nonassoc CMP
-%right    '::' "::'" '++' "++'" '^^'
+%right    '::' "::'" '++' "++'"
 %left     '+' '-' '+.' '-.'
 %left     '*' '/' '*.' '/.'
 %right    '^' '**'
@@ -516,7 +515,6 @@ Exp :: { E.ParsedExp }
   | Exp '**' Exp { binOp $1 (E.Var (getSpan $2) $ mkTimesTimesVar $2) $3 }
   | Exp '++' Exp { binOp $1 (E.Var (getSpan $2) $ mkPlusPlusVar $2) $3 }
   | Exp "++'" Exp { binOp $1 (E.Var (getSpan $2) $ mkPlusPlusPrimeVar $2) $3 }
-  | Exp '^^' Exp { binOp $1 (E.Var (getSpan $2) $ mkCaretCaretVar $2) $3 }
   | Exp '!!' Exp { binOp $1 (E.Var (getSpan $2) $ mkBangBangVar $2) $3 }
   | Exp '::' Exp  { binOp $1 (E.DCons (getSpan $2) (mkConsId  $2)) $3 }
   | Exp "::'" Exp { binOp $1 (E.DCons (getSpan $2) (mkConsId' $2)) $3 }
@@ -553,7 +551,6 @@ Op :: { Variable }
   | '**' { mkTimesTimesVar $1 }
   | '++' { mkPlusPlusVar $1 }
   | "++'" { mkPlusPlusPrimeVar $1 }
-  | '^^' { mkCaretCaretVar $1 }
   | '!!' { mkBangBangVar $1 }
   | '|>' { mkRTriangleVar $1 }
   | '$'  { mkDollarVar $1 }
