@@ -918,15 +918,16 @@ kindFun tdecls ddecls f kctx tctxds ps rhs sig = kindFun' 0 [] [] kctx tctxds ps
         first (MultLevel φ'' :) <$> kindFun' (i + 1) tracked (capUnder m tracked capUn) kctx tctxds (pi : ps') rhs
           ((if null φs then id else TK.ForallM s' m φs) $
             subsMultType ObjLv φ' (VarM (getSpan φ'') ObjLv φ'') u)
-      (as, t') -> do
-        -- report the whole signature, not the part left after the parameters
-        throwE (ExpectsTooManyArgs (getSpan f) (Just f) sig (i + length as) i)
+      -- parameters left over: point at them, and report the whole signature
+      (extra, _) ->
+        throwE (ExpectsTooManyArgs (paramsSpan extra) (Just f) sig (length extra))
       where
         -- TODO: duplicates in Typing
         paramSpan = \case
           ExpLevel (p, mt) -> maybe (getSpan p) (spanFromTo p) mt
           TypeLevel (a, mk) -> maybe (getSpan a) (spanFromTo a) mk
           MultLevel φ -> getSpan φ
+        paramsSpan ps = spanFromTo (paramSpan (head ps)) (paramSpan (last ps))
 
 kindRHS :: D.KindedTypeDecls
         -> D.KindedDataDecls

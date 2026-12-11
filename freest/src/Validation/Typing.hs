@@ -675,13 +675,15 @@ checkFun tdecls ddecls kctx tctx fe ps mm rhs t = checkFun' 0 kctx tctx ps t
           throwE (UnexpectedParam (paramSpan pi) i (TypeLevel k) (voidLevel pi))
         (pi : ps'', T.ForallM s' _ _ _) ->
           throwE (UnexpectedParam (paramSpan pi) i (MultLevel ()) (voidLevel pi))
-        (ps'', t') -> do
-          throwE (ExpectsTooManyArgs (getSpan fe) (either Just (const Nothing) fe) t (i + length ps'') i)
+        -- parameters left over (never none: that case is the first)
+        (extra, _) ->
+          throwE (ExpectsTooManyArgs (paramsSpan extra) (either Just (const Nothing) fe) t (length extra))
     levelUnit = mapLevel (const ()) (const ()) (const ())
     paramSpan = \case
       ExpLevel (p, mt) -> maybe (getSpan p) (spanFromTo p) mt
       TypeLevel (a, mk) -> maybe (getSpan a) (spanFromTo a) mk
       MultLevel φ -> getSpan φ
+    paramsSpan ps = spanFromTo (paramSpan (head ps)) (paramSpan (last ps))
     fpe = case fe of
       Left f -> Left (Left f)
       Right e -> Right e

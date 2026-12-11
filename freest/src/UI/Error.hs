@@ -60,7 +60,7 @@ data Error
   | ConsOutOfScope Span Identifier
   | DConsPatArgMismatch Span Identifier Int Int
   | EquationArityMismatch Span Variable Int Int
-  | ExpectsTooManyArgs Span (Maybe Variable) TK.KindedType Int Int
+  | ExpectsTooManyArgs Span (Maybe Variable) TK.KindedType Int
   | ExpectsTooManyArgsK Span Identifier K.Kind
   | ExposeError Span (Either E.KindedPat E.KindedExp) String TK.KindedType TK.KindedType
     -- ^ The type as written, then its weak head normal form (used for hints).
@@ -157,7 +157,7 @@ instance Located Error where
     ConsOutOfScope s _ -> s
     DConsPatArgMismatch s _ _ _ -> s
     EquationArityMismatch s _ _ _ -> s
-    ExpectsTooManyArgs s _ _ _ _ -> s
+    ExpectsTooManyArgs s _ _ _ -> s
     ExpectsTooManyArgsK s _ _ -> s
     ExposeError s _ _ _ _ -> s
     GivenTooManyArgs s _ _ _ -> s
@@ -379,12 +379,12 @@ toMessage src = \case
   EquationArityMismatch s f n m -> makeError src s
     ("Equations for " ++ bt (external f) ++ " have different numbers of value parameters:"
       ++ " this equation binds " ++ show m ++ ", but an earlier one binds " ++ show n)
-  ExpectsTooManyArgs s mf t n m -> makeError src s $ case mf of
-    Just f  -> "Function " ++ bt (external f) ++ " is defined with " ++ prettyParams n
-                 ++ ", but its signature " ++ bt (unparse t) ++ " allows " ++ allowed
-    Nothing -> "This lambda abstraction has " ++ prettyParams n
-                 ++ ", but the type expected here, " ++ bt (unparse t) ++ ", allows " ++ allowed
-    where allowed = case m of 0 -> "none"; k -> "only " ++ show k
+  ExpectsTooManyArgs s mf t n -> makeError src s $ case mf of
+    Just f  -> "Function " ++ bt (external f) ++ " has " ++ tooMany
+                 ++ " for its signature " ++ bt (unparse t)
+    Nothing -> "This lambda abstraction has " ++ tooMany
+                 ++ " for the type expected here, " ++ bt (unparse t)
+    where tooMany = prettyModifiedPlural "parameter" "" n ++ " too many"
   ExpectsTooManyArgsK s i k -> makeError src s
     ("Type " ++ bt (show i) ++ " expects too many arguments, its kind "
       ++ bt (tidyK k) ++ " takes only " ++ show (K.depth k))
@@ -776,7 +776,6 @@ toMessage src = \case
   prettyMoreArgs     = prettyModifiedArgs "more"
   prettyLessArgs     = prettyModifiedArgs "less"
 
-  prettyParams     = prettyModifiedPlural "parameter" ""
   prettyMoreParams = prettyModifiedPlural "parameter" "more"
 
   prettyVarCons = \case
